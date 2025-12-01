@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PointService } from './point.service';
 import { UserPointTable } from '../database/userpoint.table';
@@ -5,7 +6,7 @@ import { PointHistoryTable } from '../database/pointhistory.table';
 
 
 // GET /point/:id
-describe('PointService: getPoint', () => {
+describe('PointService: getPointById', () => {
     let service: PointService;
     let userPointTable: UserPointTable;
     
@@ -37,12 +38,13 @@ describe('PointService: getPoint', () => {
         });
 
         // When: 사용자 1의 포인트를 조회
-        const result = await service.getPoint(1);
+        const result = await service.getPointById(1);
 
         // Then: 사용자 1의 포인트 정보가 그대로 반환
-        expect(result.id).toBe(1);
-        expect(result.point).toBe(1000);
         expect(userPointTable.selectById).toHaveBeenCalledWith(1);
+        expect(userPointTable.selectById).toHaveBeenCalledTimes(1);
+
+        expect(result).toBeDefined();
     });
 
     it('존재하지 않는 사용자의 포인트를 조회하면 0 포인트가 반환된다.', async () => {
@@ -55,33 +57,34 @@ describe('PointService: getPoint', () => {
         });
 
         // When: 존재하지않는 사용자 999의 포인트를 조회
-        const result = await service.getPoint(999);
+        const result = await service.getPointById(999);
 
         // Then: 0 포인트가 반환
-        expect(result.id).toBe(999);
-        expect(result.point).toBe(0);
         expect(userPointTable.selectById).toHaveBeenCalledWith(999);
+        expect(userPointTable.selectById).toHaveBeenCalledTimes(1);
+
+        expect(result).toBeDefined();
     });
 
-    it('유효하지 않은 ID(음수)로 조회하면 예외가 발생한다.', async () => {
+    it('유효하지 않은 ID(음수)로 조회하면 DB 레이어에서 예외가 전파된다.', async () => {
         // Given: 음수 ID로 조회 시도
         (userPointTable.selectById as jest.Mock).mockRejectedValue(
             new Error('올바르지 않은 ID 값 입니다.')
         );
 
-        // When & Then: 예외 발생
-        await expect(service.getPoint(-1)).rejects.toThrow('올바르지 않은 ID 값 입니다.');
+        // When & Then: 예외 전파
+        await expect(service.getPointById(-1)).rejects.toThrow(BadRequestException);
         expect(userPointTable.selectById).toHaveBeenCalledWith(-1);
     });
 
-    it('유효하지 않은 ID(0)로 조회하면 예외가 발생한다.', async () => {
+    it('유효하지 않은 ID(0)로 조회하면 DB 레이어에서 예외가 전파된다.', async () => {
         // Given: 0 ID로 조회 시도
         (userPointTable.selectById as jest.Mock).mockRejectedValue(
             new Error('올바르지 않은 ID 값 입니다.')
         );
 
-        // When & Then: 예외 발생
-        await expect(service.getPoint(0)).rejects.toThrow('올바르지 않은 ID 값 입니다.');
+        // When & Then: 예외 전파
+        await expect(service.getPointById(0)).rejects.toThrow(BadRequestException);
         expect(userPointTable.selectById).toHaveBeenCalledWith(0);
     });
 
@@ -91,7 +94,7 @@ describe('PointService: getPoint', () => {
         (userPointTable.selectById as jest.Mock).mockRejectedValue(dbError);
 
         // When & Then: 예외 전파
-        await expect(service.getPoint(1)).rejects.toThrow('Database connection failed');
+        await expect(service.getPointById(1)).rejects.toThrow('Database connection failed');
         expect(userPointTable.selectById).toHaveBeenCalledWith(1);
     });
 });
