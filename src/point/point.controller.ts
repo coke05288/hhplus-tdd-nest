@@ -24,9 +24,8 @@ export class PointController {
      * 특정 유저의 포인트 충전/이용 내역을 조회
      */
     @Get(':id/histories')
-    async history(@Param('id') id): Promise<PointHistory[]> {
-        const userId = Number.parseInt(id)
-        return []
+    async history(@Param('id', ParseIntPipe) id: number): Promise<PointHistory[]> {
+        return await this.service.getPointHistoryById(id);
     }
 
     /**
@@ -34,12 +33,10 @@ export class PointController {
      */
     @Patch(':id/charge')
     async charge(
-        @Param('id') id,
+        @Param('id', ParseIntPipe) id: number,
         @Body(ValidationPipe) pointDto: PointDto,
     ): Promise<UserPoint> {
-        const userId = Number.parseInt(id)
-        const amount = pointDto.amount
-        return { id: userId, point: amount, updateMillis: Date.now() }
+        return await this.service.chargePointById(id, pointDto.amount);
     }
 
     /**
@@ -47,11 +44,9 @@ export class PointController {
      */
     @Patch(':id/use')
     async use(
-        @Param('id') id,
+        @Param('id', ParseIntPipe) id: number,
         @Body(ValidationPipe) pointDto: PointDto,
     ): Promise<UserPoint> {
-        const userId = Number.parseInt(id)
-        const amount = pointDto.amount
-        return { id: userId, point: amount, updateMillis: Date.now() }
+        return await this.service.usePointById(id, pointDto.amount);
     }
 }

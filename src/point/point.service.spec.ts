@@ -171,7 +171,8 @@ describe('PointService', () => {
                 new Error('올바르지 않은 ID 값 입니다.')
             );
 
-            // When & Then: Service에서 BadRequestException으로 변환되어 예외 전파            await expect(service.getPointHistoryById(0)).rejects.toThrow(BadRequestException);
+            // When & Then: Service에서 BadRequestException으로 변환되어 예외 전파
+            await expect(service.getPointHistoryById(0)).rejects.toThrow(BadRequestException);
             expect(userPointTable.selectById).toHaveBeenCalledWith(0);
             expect(pointHistoryTable.selectAllByUserId).not.toHaveBeenCalled();
         });
